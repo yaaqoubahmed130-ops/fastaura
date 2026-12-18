@@ -23,46 +23,20 @@ repositories {
 }
 
 dependencies {
-    // Fabric
+    // Minecraft (Yarn mappings)
     minecraft(libs.minecraft)
-    implementation(libs.fabric.loader)
+    mappings("net.fabricmc:yarn:${libs.versions.yarn.mappings.get()}:v2")
+    modImplementation(libs.fabric.loader)
 
     // Meteor
-    implementation(libs.meteor.client)
-}
-
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(libs.versions.jdk.get().toInt()))
-    }
-}
-
-fun toMinecraftCompat(version: String): String {
-    val stable = Regex("""^(\d{2})\.([1-9]\d*)(?:\.(\d+))?$""")
-
-    stable.matchEntire(version)?.let {
-        val (year, drop, _) = it.destructured
-        return "~$year.$drop"
-    }
-
-    val pre = Regex("""^(\d{2})\.([1-9]\d*)-pre[-.](\d+)$""")
-    pre.matchEntire(version)?.let {
-        return version.replace("-pre-", "-pre.")
-    }
-
-    val rc = Regex("""^(\d{2})\.([1-9]\d*)-rc[-.](\d+)$""")
-    rc.matchEntire(version)?.let {
-        return version.replace("-rc-", "-rc.")
-    }
-
-    return version
+    modImplementation(libs.meteor.client)
 }
 
 tasks {
     processResources {
         val propertyMap = mapOf(
             "version" to project.version,
-            "minecraft_version" to toMinecraftCompat(libs.versions.minecraft.get()),
+            "minecraft_version" to libs.versions.minecraft.get(),
             "jdk_version" to libs.versions.jdk.get(),
         )
 
@@ -82,6 +56,7 @@ tasks {
     }
 
     withType<JavaCompile>().configureEach {
+        options.release.set(libs.versions.jdk.get().toInt())
         options.compilerArgs.addAll(
             listOf(
                 "-Xlint:deprecation",
